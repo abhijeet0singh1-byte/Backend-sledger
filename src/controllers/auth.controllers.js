@@ -48,7 +48,7 @@ if(isExist){
 */
 async function userLoginController(req,res){
    const {email,password} =req.body
-   const user =await userModel.findOne({email}).select("password")
+   const user =await userModel.findOne({email}).select("+password")
 
    if(!user) {
     return res.status(401).json({
@@ -81,7 +81,7 @@ async function userLoginController(req,res){
 }
 
 async function userLogoutController(req,res) {
-  const token = req.cookies.token || req.headers.authorization?.split("")[1]
+  const token = req.cookies.token || req.headers.authorization?.split(" ")[1]
 
   if(!token){
     return res.status(200).json ({

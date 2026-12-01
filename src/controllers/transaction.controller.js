@@ -136,9 +136,13 @@ const balance = await fromUserAccount.getBalance()
     transaction : transaction._id,
      type : "credit"
   }], {session})
+  
+  
 
   transaction.status = "completed"
   await transaction.save({session})
+
+  await session.commitTransaction();
   session.endSession()
 
   /**

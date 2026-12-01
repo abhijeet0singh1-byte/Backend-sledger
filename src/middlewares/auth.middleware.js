@@ -1,6 +1,6 @@
 const userModel = require ("../models/user.model")
 const jwt = require ("jsonwebtoken")
-const tokenBlacklistModel = require("../models/account.model")
+const tokenBlacklistModel = require("../models/blacklist.model")
 
 async function authMiddleware (req,res,next){
 
@@ -12,7 +12,7 @@ async function authMiddleware (req,res,next){
     })
   }
 
-  const isBlacklisted = await tokenBlacklistModel.findone({token})
+  const isBlacklisted = await tokenBlacklistModel.findOne({token})
 
   if(isBlacklisted){
     return res.status(401).json({
@@ -22,9 +22,18 @@ async function authMiddleware (req,res,next){
 
   try {
     const decoded =jwt.verify(token, process.env.JWT_SECRET) 
-    const user =await userModel.findById(decoded.userId)
-    req.user =user
-   return next()
+       
+     const user =await userModel.findById(decoded.userId)
+
+     if(!user){
+      return res.status(401).json({
+        message : "User not found "
+      })
+     }
+      req.user = user
+      return next()
+
+
   }
   catch (err){
     return res.status(401).json({
